@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Taym's Hub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    font-family:'Lexend',sans-serif;
+    color:white;
+    text-align:center;
+    margin:0;
+    padding:40px;
+    background:linear-gradient(120deg,#0b0b0b,#1a1a1a);
+    overflow-x:hidden;
+    position:relative;
+}
+
+/* Particle animation */
+@keyframes float{
+    0%{transform:translateY(0) translateX(0) rotate(0deg);}
+    50%{transform:translateY(-15px) translateX(5px) rotate(45deg);}
+    100%{transform:translateY(0) translateX(0) rotate(0deg);}
+}
+
+.particle{
+    position:absolute;
+    width:6px;
+    height:6px;
+    background:rgba(255,255,255,0.15);
+    border-radius:50%;
+    animation:float 4s ease-in-out infinite;
+}
+
+#musicControls{
+    position:absolute;
+    top:15px;
+    left:15px;
+}
+
+#musicControls button{
+    padding:6px 10px;
+    font-size:12px;
+    margin:2px;
+    background:#444;
+    color:white;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+#musicControls button:hover{
+    background:#666;
+}
+
+h1{
+    font-size:48px;
+    margin-bottom:20px;
+}
+
+.tabs{
+    margin-bottom:30px;
+}
+
+.tab-button{
+    padding:10px 20px;
+    margin:0 10px;
+    border-radius:6px;
+    background:#8b0000;
+    color:white;
+    border:none;
+    cursor:pointer;
+    font-family:'Lexend',sans-serif;
+}
+
+.tab-button:hover{
+    background:#b30000;
+}
+
+.tab-button.active{
+    background:#b30000;
+}
+
+input{
+    padding:10px;
+    margin:10px;
+    border-radius:6px;
+    border:none;
+}
+
+button{
+    padding:10px 20px;
+    margin:10px;
+    background:#8b0000;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-family:'Lexend',sans-serif;
+}
+
+button:hover{
+    background:#b30000;
+}
+
+#result{
+    margin-top:30px;
+    max-width:800px;
+    margin-left:auto;
+    margin-right:auto;
+    background:rgba(0,0,0,0.8);
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 30px rgba(255,0,100,0.2);
+}
+
+img{
+    margin-top:15px;
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(255,255,255,0.2);
+}
+
+iframe{
+    margin-top:20px;
+    border-radius:10px;
+}
+
+.recommendations{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-top:20px;
+}
+
+.recommendations div{
+    width:120px;
+    text-align:center;
+    cursor:pointer;
+}
+
+.recommendations img{
+    width:100%;
+    height:auto;
+    border-radius:6px;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="musicControls">
+<button onclick="playMusic()">▶</button>
+<button onclick="stopMusic()">■</button>
+</div>
+
+<h1>Taym's Hub</h1>
+
+<div class="tabs">
+    <button class="tab-button active" onclick="showTab('anime')">Anime & Manga</button>
+    <button class="tab-button" onclick="showTab('movies')">Movies & Games</button>
+</div>
+
+<!-- Anime & Manga -->
+<div id="anime" class="tab-content">
+    <input type="text" id="animeInput" placeholder="Search Anime">
+    <button onclick="searchAnime()">Search Anime</button>
+    <br>
+    <input type="text" id="mangaInput" placeholder="Search Manga">
+    <button onclick="searchManga()">Search Manga</button>
+</div>
+
+<!-- Movies & Games -->
+<div id="movies" class="tab-content hidden">
+    <input type="text" id="movieInput" placeholder="Search Movie">
+    <button onclick="searchMovie()">Search Movie</button>
+    <br>
+    <input type="text" id="gameInput" placeholder="Search Game">
+    <button onclick="searchGame()">Search Game</button>
+</div>
+
+<div id="result"></div>
+
+<audio id="music" src="cozy-background.mp3" loop></audio>
+
+<script>
+// Music
+function playMusic(){document.getElementById("music").play();}
+function stopMusic(){let music=document.getElementById("music"); music.pause(); music.currentTime=0;}
+
+// Particle background
+for(let i=0;i<50;i++){
+    let p=document.createElement('div');
+    p.className='particle';
+    p.style.top=Math.random()*100+'%';
+    p.style.left=Math.random()*100+'%';
+    p.style.width=(2+Math.random()*4)+'px';
+    p.style.height=p.style.width;
+    p.style.animationDuration=(3+Math.random()*3)+'s';
+    document.body.appendChild(p);
+}
+
+// Tabs
+function showTab(tab){
+    document.querySelectorAll('.tab-content').forEach(div=>div.classList.add('hidden'));
+    document.getElementById(tab).classList.remove('hidden');
+    document.querySelectorAll('.tab-button').forEach(btn=>btn.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+}
+
+// Enable Enter key to search
+document.getElementById("animeInput").addEventListener("keypress", function(e){
+    if(e.key==="Enter") searchAnime();
+});
+document.getElementById("mangaInput").addEventListener("keypress", function(e){
+    if(e.key==="Enter") searchManga();
+});
+document.getElementById("movieInput").addEventListener("keypress", function(e){
+    if(e.key==="Enter") searchMovie();
+});
+document.getElementById("gameInput").addEventListener("keypress", function(e){
+    if(e.key==="Enter") searchGame();
+});
+
+// Anime & Manga search
+async function searchAnime(){
+    let name=document.getElementById("animeInput").value.trim();
+    if(!name){document.getElementById("result").innerHTML="Type an anime name first"; return;}
+    let url=`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(name)}&limit=1`;
+    let response=await fetch(url);
+    let data=await response.json();
+    if(data.data && data.data.length>0){
+        displayAnime(data.data[0]);
+    } else{
+        document.getElementById("result").innerHTML="Anime not found";
+    }
+}
+
+async function displayAnime(anime){
+    let animeTitle = anime.title_english || anime.title; // English if exists
+    let genres = anime.genres.map(g=>g.name).join(", ");
+    let trailerHTML = anime.trailer.youtube_id ? `<iframe width="560" height="315" src="https://www.youtube.com/embed/${anime.trailer.youtube_id}" frameborder="0" allowfullscreen></iframe>` : "";
+    let recResp=await fetch(`https://api.jikan.moe/v4/anime/${anime.mal_id}/recommendations`);
+    let recData=await recResp.json();
+    let recHTML="";
+    if(recData.data && recData.data.length>0){
+        recHTML="<h3>Recommended Anime</h3><div class='recommendations'>";
+        recData.data.slice(0,6).forEach(r=>{
+            let recTitle = r.entry.title_english || r.entry.title;
+            recHTML+=`<div onclick="searchAnimeById(${r.entry.mal_id})"><img src="${r.entry.images.jpg.image_url}"><p>${recTitle}</p></div>`;
+        });
+        recHTML+="</div>";
+    }
+    document.getElementById("result").innerHTML=`
+        <h2>${animeTitle}</h2>
+        <img src="${anime.images.jpg.large_image_url}" width="250">
+        <p><b>Episodes:</b> ${anime.episodes || "Unknown"}</p>
+        <p><b>Score:</b> ${anime.score}</p>
+        <p><b>Status:</b> ${anime.status}</p>
+        <p><b>Genres:</b> ${genres}</p>
+        <p>${anime.synopsis}</p>
+        ${trailerHTML}
+        ${recHTML}
+    `;
+}
+
+async function searchAnimeById(id){
+    let response = await fetch(`https://api.jikan.moe/v4/anime/${id}`);
+    let data = await response.json();
+    if(data.data) displayAnime(data.data);
+}
+
+async function searchManga(){
+    let name=document.getElementById("mangaInput").value.trim();
+    if(!name){document.getElementById("result").innerHTML="Type a manga name first"; return;}
+    let url=`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(name)}&limit=1`;
+    let response=await fetch(url);
+    let data=await response.json();
+    if(data.data && data.data.length>0){
+        displayManga(data.data[0]);
+    } else{
+        document.getElementById("result").innerHTML="Manga not found";
+    }
+}
+
+async function displayManga(manga){
+    let mangaTitle = manga.title_english || manga.title; // English if exists
+    let genres = manga.genres.map(g=>g.name).join(", ");
+    let recResp=await fetch(`https://api.jikan.moe/v4/manga/${manga.mal_id}/recommendations`);
+    let recData=await recResp.json();
+    let recHTML="";
+    if(recData.data && recData.data.length>0){
+        recHTML="<h3>Recommended Manga</h3><div class='recommendations'>";
+        recData.data.slice(0,6).forEach(r=>{
+            let recTitle = r.entry.title_english || r.entry.title;
+            recHTML+=`<div onclick="searchMangaById(${r.entry.mal_id})"><img src="${r.entry.images.jpg.image_url}"><p>${recTitle}</p></div>`;
+        });
+        recHTML+="</div>";
+    }
+    document.getElementById("result").innerHTML=`
+        <h2>${mangaTitle}</h2>
+        <img src="${manga.images.jpg.large_image_url}" width="250">
+        <p><b>Chapters:</b> ${manga.chapters || "Unknown"}</p>
+        <p><b>Volumes:</b> ${manga.volumes || "Unknown"}</p>
+        <p><b>Score:</b> ${manga.score}</p>
+        <p><b>Status:</b> ${manga.status}</p>
+        <p><b>Genres:</b> ${genres}</p>
+        <p>${manga.synopsis}</p>
+        ${recHTML}
+    `;
+}
+
+async function searchMangaById(id){
+    let response = await fetch(`https://api.jikan.moe/v4/manga/${id}`);
+    let data = await response.json();
+    if(data.data) displayManga(data.data);
+}
+
+// Movies
+async function searchMovie(){
+    let name=document.getElementById("movieInput").value.trim();
+    if(!name){document.getElementById("result").innerHTML="Type a movie name first"; return;}
+    let url=`https://www.omdbapi.com/?apikey=dd0162d9&s=${encodeURIComponent(name)}`;
+    let response=await fetch(url);
+    let data=await response.json();
+    if(data.Response==="True"){
+        let movie=data.Search[0];
+        let detailsUrl=`https://www.omdbapi.com/?apikey=dd0162d9&i=${movie.imdbID}`;
+        let detailsResp=await fetch(detailsUrl);
+        let details=await detailsResp.json();
+        let advice = parseFloat(details.imdbRating)>=7 ? "Worth it ✅": parseFloat(details.imdbRating)>=5 ? "Meh ⚠️":"Not worth it ❌";
+        document.getElementById("result").innerHTML=`
+            <h2>${details.Title} (${details.Year})</h2>
+            <p><b>Director:</b> ${details.Director}</p>
+            <p><b>Actors:</b> ${details.Actors}</p>
+            <p><b>IMDB Rating:</b> ${details.imdbRating}</p>
+            <p>${advice}</p>
+        `;
+    } else{
+        document.getElementById("result").innerHTML="Movie not found";
+    }
+}
+
+// Games + recommendations
+async function searchGame(){
+    let name=document.getElementById("gameInput").value.trim();
+    if(!name){document.getElementById("result").innerHTML="Type a game name first"; return;}
+    let url=`https://api.rawg.io/api/games?key=0ae1f01a1fc84e95b8f67006a2b1e6bf&search=${encodeURIComponent(name)}`;
+    let response=await fetch(url);
+    let data=await response.json();
+    if(data.results && data.results.length>0){
+        displayGame(data.results[0]);
+    } else{
+        document.getElementById("result").innerHTML="Game not found";
+    }
+}
+
+async function displayGame(game){
+    let advice = game.rating>=4 ? "Worth it ✅": game.rating>=3 ? "Meh ⚠️":"Not worth it ❌";
+    let recResp=await fetch(`https://api.rawg.io/api/games/${game.id}/suggested?key=0ae1f01a1fc84e95b8f67006a2b1e6bf`);
+    let recData=await recResp.json();
+    let recHTML="";
+    if(recData.results && recData.results.length>0){
+        recHTML="<h3>Recommended Games</h3><div class='recommendations'>";
+        recData.results.slice(0,6).forEach(r=>{
+            recHTML+=`<div onclick="searchGameById(${r.id})"><img src="${r.background_image}"><p>${r.name}</p></div>`;
+        });
+        recHTML+="</div>";
+    }
+    document.getElementById("result").innerHTML=`
+        <h2>${game.name} (${game.released || "N/A"})</h2>
+        <p><b>Rating:</b> ${game.rating}</p>
+        <p><b>Developers:</b> ${game.developers ? game.developers.map(d=>d.name).join(", ") : "N/A"}</p>
+        <p><b>Platforms:</b> ${game.platforms ? game.platforms.map(p=>p.platform.name).join(", ") : "N/A"}</p>
+        <p>${advice}</p>
+        ${recHTML}
+    `;
+}
+
+async function searchGameById(id){
+    let resp = await fetch(`https://api.rawg.io/api/games/${id}?key=0ae1f01a1fc84e95b8f67006a2b1e6bf`);
+    let data = await resp.json();
+    if(data) displayGame(data);
+}
+
+</script>
+
+</body>
+</html>
